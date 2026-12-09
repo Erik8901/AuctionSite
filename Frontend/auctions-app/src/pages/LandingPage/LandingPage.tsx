@@ -1,6 +1,7 @@
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+
 import { useTranslation } from "react-i18next";
 
 import type { Auction } from "../../types/auction";
@@ -28,6 +29,7 @@ function LandingPage() {
 
 	// Redux source of truth
 	const auctions = useAppSelector((state) => state.auctions.items);
+
 
 	// API base URL
 	const API_BASE = "http://localhost:5153";
@@ -92,6 +94,17 @@ function LandingPage() {
 	function resetCategoryClick() {
 		setFilterCategory("");
 	}
+
+	useEffect(() => {
+		console.log("Auctions from Redux:", auctions);
+
+		// auctions.forEach(auction => {
+		// 	console.log(
+		// 		`Auction ${auction.id} created by:`,
+		// 		auction.createdBy
+		// 	);
+		// });
+	}, [auctions]);
 
 	return (
 		<div className={`landing-page ${isOpen ? "disabled" : ""}`}>

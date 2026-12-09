@@ -1,9 +1,9 @@
+
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DatePicker from "react-datepicker";
 import type { RootState } from "../../store/store";
 import { useSelector } from "react-redux";
-import { toggleMenu } from "../../slices/MainMenuSlice";
 import { useAppSelector } from "../../hooks";
 
 import "./AddAuctionpage.css";
@@ -23,7 +23,6 @@ function AddAuctionPage() {
 
 	const category = manualCategory || selectedCategory;
 	const isOpen = useAppSelector((state) => state.menu.isOpen);
-
 	const navigate = useNavigate();
 
 	const auctions = useSelector(
@@ -34,38 +33,61 @@ function AddAuctionPage() {
 		...new Set(auctions.map((auction) => auction.category))
 	];
 
-
+	// Extract logged-in user's email from JWT
 	useEffect(() => {
 		const token = localStorage.getItem("token");
 
-		function parseJwt(token: any) {
-			if (!token) return null;
+		if (!token) {
+			console.error("No authentication token found.");
+			return;
+		}
 
+		try {
 			const base64Url = token.split(".")[1];
-			const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+
+			if (!base64Url) {
+				throw new Error("Invalid JWT token.");
+			}
+
+			const base64 = base64Url
+				.replace(/-/g, "+")
+				.replace(/_/g, "/");
 
 			const jsonPayload = decodeURIComponent(
 				atob(base64)
 					.split("")
-					.map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+					.map((c) =>
+						"%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)
+					)
 					.join("")
 			);
 
-			return JSON.parse(jsonPayload);
+			const user = JSON.parse(jsonPayload);
+
+			const email =
+				user["http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"];
+
+			if (!email) {
+				throw new Error("Email claim not found in JWT.");
+			}
+
+			console.log("Logged-in user email:", email);
+			setCreatedBy(email);
+
+		} catch (error) {
+			console.error("Failed to decode user token:", error);
 		}
-
-		const user = parseJwt(token);
-		const email =
-			user[
-			"http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress"
-			];
-
-		setCreatedBy(email);
 	}, []);
 
-	const addNewAuction = async (e: React.FormEvent<HTMLFormElement>) => {
+	const addNewAuction = async (
+		e: React.FormEvent<HTMLFormElement>
+	) => {
 		e.preventDefault();
-		console.log(isOpen)
+
+		if (!createdBy) {
+			console.error("User email is missing. Cannot create auction.");
+			return;
+		}
 
 		const formData = new FormData();
 
@@ -77,53 +99,70 @@ function AddAuctionPage() {
 		formData.append("endDate", endDate.toISOString());
 		formData.append("createdBy", createdBy);
 
-
 		if (image) {
 			formData.append("image", image);
 		}
 
+		console.log("Sending createdBy:", formData.get("createdBy"));
+
 		try {
-			const response = await fetch("http://localhost:5153/api/auction", {
-				method: "POST",
-				body: formData,
-			});
+			const response = await fetch(
+				"http://localhost:5153/api/auction",
+				{
+					method: "POST",
+					body: formData,
+				}
+			);
 
 			if (!response.ok) {
 				const errorData = await response.text();
-				console.log("ERROR:", errorData);
+				console.error("ERROR:", errorData);
 				throw new Error("Failed to create auction");
 			}
 
 			await response.json();
 
-			setAuctionSuccessfullyCreated(!auctionSuccessfullyCreated);
+			setAuctionSuccessfullyCreated(true);
 
 			setTimeout(() => {
 				navigate("/");
 			}, 3000);
 
 		} catch (error) {
-			console.error(error);
+			console.error("Auction creation failed:", error);
 		}
 	};
 
 	return (
 		<div className="add-auction-container">
-			{auctionSuccessfullyCreated ?
+			{auctionSuccessfullyCreated ? (
 				<div className="success">
-					<div className='success-top'>
-						<span className='success-text'>Auction <span className='success-text-green'>Successfully </span>Created</span>
+					<div className="success-top">
+						<span className="success-text">
+							Auction{" "}
+							<span className="success-text-green">
+								Successfully
+							</span>{" "}
+							Created
+						</span>
 					</div>
-					<span className='success-text'>Redirecting...</span>
-				</div> :
+					<span className="success-text">Redirecting...</span>
+				</div>
+			) : (
 				<div className="add-auction-inner-container">
-
-					<form onSubmit={addNewAuction} className="create-new-auction-form">
+					<form
+						onSubmit={addNewAuction}
+						className="create-new-auction-form"
+					>
 						<h1 className="h1-title">Add New Auction</h1>
 
 						<div className="create-new-auction-fields">
 							<label>Title</label>
-							<input value={title} onChange={(e) => setTitle(e.target.value)} />
+							<input
+								value={title}
+								onChange={(e) => setTitle(e.target.value)}
+								required
+							/>
 
 							<label>Select a Category:</label>
 							<select
@@ -131,7 +170,7 @@ function AddAuctionPage() {
 								value={selectedCategory}
 								onChange={(e) => {
 									setSelectedCategory(e.target.value);
-									setManualCategory(""); // clear manual input
+									setManualCategory("");
 								}}
 								disabled={manualCategory !== ""}
 							>
@@ -147,16 +186,28 @@ function AddAuctionPage() {
 							<label>Or add Category Manually</label>
 							<input
 								value={manualCategory}
-								onChange={(e) => setManualCategory(e.target.value)}
+								onChange={(e) =>
+									setManualCategory(e.target.value)
+								}
 								disabled={selectedCategory !== ""}
 							/>
 
 							<label>Description</label>
-							<input value={description} onChange={(e) => setDescription(e.target.value)} />
+							<input
+								value={description}
+								onChange={(e) =>
+									setDescription(e.target.value)
+								}
+								required
+							/>
 
 							<label>Price</label>
-							<input type="number" value={price} onChange={(e) => setPrice(e.target.value)} />
-
+							<input
+								type="number"
+								value={price}
+								onChange={(e) => setPrice(e.target.value)}
+								required
+							/>
 
 							<label>Image</label>
 							<input
@@ -174,21 +225,31 @@ function AddAuctionPage() {
 								<div className="select-date">
 									<DatePicker
 										selected={startDate}
-										onChange={(d: any) => setStartDate(d)}
+										onChange={(d: Date | null) => {
+											if (d) setStartDate(d);
+										}}
 									/>
+
 									<DatePicker
 										selected={endDate}
-										onChange={(d: any) => setEndDate(d)}
+										onChange={(d: Date | null) => {
+											if (d) setEndDate(d);
+										}}
 									/>
 								</div>
 							)}
 
-							<button type="submit" className="submit-new-auction">Add new Auction</button>
+							<button
+								type="submit"
+								className="submit-new-auction"
+								disabled={!createdBy}
+							>
+								Add new Auction
+							</button>
 						</div>
 					</form>
-
 				</div>
-			}
+			)}
 		</div>
 	);
 }
