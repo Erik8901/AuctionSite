@@ -51,6 +51,11 @@
         "Name": "Category",
         "Type": "System.String",
         "IsRequired": false
+      },
+      {
+        "Name": "CreatedBy",
+        "Type": "System.String",
+        "IsRequired": false
       }
     ],
     "ReturnTypes": []

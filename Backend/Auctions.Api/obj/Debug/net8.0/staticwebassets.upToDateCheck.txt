@@ -15,3 +15,8 @@ wwwroot\images\e9c225d2-47b5-4b81-8700-c63893a68e05.webp
 wwwroot\images\fd08d26c-4105-4bc0-a41e-28a703b4aeb1.png
 wwwroot\index.html
 wwwroot\images\d26c462b-680c-4fae-af0d-dae4003b5009.jpg
+wwwroot\images\c0257f23-0830-4f26-ad78-24fad492b8ca.jpg
+wwwroot\images\ebd87d07-68f1-4d72-a61e-183a7547962f.jpg
+wwwroot\images\629f22bf-6be2-49f9-af1e-0175eae82f90.jpg
+wwwroot\images\3c1f1886-9ef7-47b2-9f92-7900849dee75.avif
+wwwroot\images\45aa5ff8-b166-47bf-9132-3fa58b98824b.jpg

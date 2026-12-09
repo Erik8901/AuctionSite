@@ -85,7 +85,8 @@ public class AuctionController : ControllerBase
             Price = dto.Price,
             ImgUrl = imgUrl,
             IsDone = false,
-            Category = dto.Category
+            Category = dto.Category,
+            CreatedBy = dto.CreatedBy
         };
 
         // Save original auction first
