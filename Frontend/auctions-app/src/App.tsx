@@ -13,6 +13,7 @@ import LoginPage from "./pages/LoginPage/LoginPage";
 import RegisterPage from "./pages/RegisterPage/RegisterPage";
 import AddAuctionPage from "./pages/AddAuctionPage/AddAuctionPage";
 import AuctionPage from "./pages/Auction/AuctionPage";
+import ProfilePage from "./pages/ProfilePage/ProfilePage";
 
 function App() {
 	const dispatch = useAppDispatch();
@@ -31,6 +32,7 @@ function App() {
 					<Route path="/register" element={<RegisterPage />} />
 					<Route path="/auctions" element={<LandingPage />} />
 					<Route path="/add-new-auction" element={<AddAuctionPage />} />
+					<Route path="/profile" element={<ProfilePage />} />
 					<Route path="/auction" element={<AuctionPage />} />
 				</Routes>
 			</BrowserRouter>

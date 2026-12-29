@@ -42,12 +42,10 @@ function MainMenu() {
 
 
     function toAddNewAuction() {
-
         if (isLoggedIn === false) {
             navigate("/login")
             return
         }
-
         navigate("/add-new-auction");
         dispatch(closeMenu())
     }
@@ -65,7 +63,8 @@ function MainMenu() {
             navigate("/login")
             return
         }
-        console.log("no href")
+        navigate("/profile");
+        dispatch(closeMenu())
     }
 
     function handleCategoryClick(category: string) {
